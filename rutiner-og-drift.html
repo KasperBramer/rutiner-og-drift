@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rutiner &amp; drift</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Karla:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #161A24;
+    --bg-alt: #1B202C;
+    --surface: #1F2530;
+    --surface-2: #262D3B;
+    --border: #323A4B;
+    --text: #E8EAF0;
+    --text-dim: #9AA3B7;
+    --text-faint: #6B7387;
+    --accent: #7C9CFF;
+    --accent-dim: #384368;
+    --green: #4ADE80;
+    --yellow: #FBBF24;
+    --red: #F87171;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --font-head: 'Bricolage Grotesque', system-ui, sans-serif;
+    --font-body: 'Karla', system-ui, sans-serif;
+    --font-mono: 'Space Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 24px 16px 80px;
+  }
+
+  header.top {
+    margin-bottom: 20px;
+  }
+
+  header.top h1 {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.7rem;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+
+  header.top .date {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    text-transform: capitalize;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 4px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-dim);
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .tab-btn.active {
+    background: var(--accent-dim);
+    color: var(--text);
+  }
+
+  .tab-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  section.group {
+    margin-bottom: 22px;
+  }
+
+  section.group h2 {
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: var(--text);
+  }
+
+  .empty-note {
+    color: var(--text-faint);
+    font-size: 0.85rem;
+    font-style: italic;
+    padding: 8px 2px;
+  }
+
+  ul.routine-list, ul.item-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  li.routine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+  }
+
+  .routine-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .routine-check input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .routine-name {
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .routine-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .dots {
+    display: flex;
+    gap: 3px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .dot-done { background: var(--green); }
+  .dot-missed { background: var(--red); opacity: 0.55; }
+  .dot-pending { background: transparent; border: 1px solid var(--text-faint); }
+  .dot-off { background: transparent; border: 1px dashed var(--border); }
+
+  .streak {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    min-width: 2.2em;
+    text-align: right;
+  }
+
+  .icon-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-faint);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+  }
+
+  .icon-btn:hover { color: var(--red); background: rgba(248,113,113,0.1); }
+
+  li.item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .item-name {
+    font-weight: 500;
+  }
+
+  .item-big {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1;
+  }
+
+  .item-big-sub {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .item-stat { text-align: right; flex-shrink: 0; }
+
+  .progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .progress-fill.green { background: var(--green); }
+  .progress-fill.yellow { background: var(--yellow); }
+  .progress-fill.red { background: var(--red); }
+  .progress-fill.neutral { background: var(--text-faint); }
+
+  .item-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .item-interval {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-faint);
+  }
+
+  .item-actions { display: flex; gap: 4px; align-items: center; }
+
+  .btn-small {
+    background: var(--accent-dim);
+    color: var(--text);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .btn-small:hover { background: var(--accent); color: var(--bg); }
+
+  details.add-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    margin-top: 4px;
+  }
+
+  details.add-panel summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--accent);
+    list-style: none;
+    font-size: 0.9rem;
+  }
+
+  details.add-panel summary::-webkit-details-marker { display: none; }
+
+  .add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+
+  .field input, .field select {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 10px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+  }
+
+  fieldset.weekday-picker {
+    border: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  fieldset.weekday-picker legend {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    padding: 0 0 6px;
+  }
+
+  .weekday-buttons {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .weekday-buttons button {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--bg-alt);
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+  }
+
+  .weekday-buttons button.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .chip {
+    background: var(--bg-alt);
+    border: 1px dashed var(--border);
+    color: var(--text-dim);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+
+  #toast-root {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 100;
+    width: calc(100% - 32px);
+    max-width: 420px;
+    align-items: center;
+  }
+
+  .toast {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    animation: toast-in 0.18s ease;
+    font-size: 0.85rem;
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toast-undo {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 480px) {
+    .app { padding: 16px 12px 72px; }
+    header.top h1 { font-size: 1.4rem; }
+    .item-big { font-size: 1.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>Rutiner &amp; drift</h1>
+    <div class="date" id="today-label"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="idag" type="button">I dag</button>
+    <button class="tab-btn" data-tab="sidst" type="button">Sidst gjort</button>
+  </nav>
+
+  <main>
+    <div class="tab-panel" id="tab-idag">
+      <section class="group" data-group="morgen">
+        <h2>Morgen</h2>
+        <ul class="routine-list" id="list-morgen"></ul>
+      </section>
+      <section class="group" data-group="dag">
+        <h2>Dag</h2>
+        <ul class="routine-list" id="list-dag"></ul>
+      </section>
+      <section class="group" data-group="aften">
+        <h2>Aften</h2>
+        <ul class="routine-list" id="list-aften"></ul>
+      </section>
+
+      <details class="add-panel" id="add-routine-panel">
+        <summary>+ Tilføj rutine</summary>
+        <form class="add-form" id="form-routine">
+          <label class="field">
+            <span>Navn</span>
+            <input type="text" name="name" maxlength="60" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Gruppe</span>
+            <select name="group">
+              <option value="morgen">Morgen</option>
+              <option value="dag">Dag</option>
+              <option value="aften">Aften</option>
+            </select>
+          </label>
+          <fieldset class="weekday-picker">
+            <legend>Dage (ingen valgt = hver dag)</legend>
+            <div class="weekday-buttons" id="routine-weekdays">
+              <button type="button" data-dow="1" aria-label="Mandag">M</button>
+              <button type="button" data-dow="2" aria-label="Tirsdag">T</button>
+              <button type="button" data-dow="3" aria-label="Onsdag">O</button>
+              <button type="button" data-dow="4" aria-label="Torsdag">T</button>
+              <button type="button" data-dow="5" aria-label="Fredag">F</button>
+              <button type="button" data-dow="6" aria-label="Lørdag">L</button>
+              <button type="button" data-dow="0" aria-label="Søndag">S</button>
+            </div>
+          </fieldset>
+          <div class="chip-row" id="routine-chips"></div>
+          <button type="submit" class="btn-primary">Tilføj rutine</button>
+        </form>
+      </details>
+    </div>
+
+    <div class="tab-panel" id="tab-sidst" hidden>
+      <ul class="item-list" id="list-items"></ul>
+
+      <details class="add-panel" id="add-item-panel">
+        <summary>+ Tilføj ting</summary>
+        <form class="add-form" id="form-item">
+          <label class="field">
+            <span>Navn</span>
+            <input type="text" name="name" maxlength="60" autocomplete="off" required>
+          </label>
+          <label class="field">
+            <span>Interval i dage (valgfrit)</span>
+            <input type="number" name="every" min="1" max="3650" placeholder="fx 14">
+          </label>
+          <div class="chip-row" id="item-chips"></div>
+          <button type="submit" class="btn-primary">Tilføj ting</button>
+        </form>
+      </details>
+    </div>
+  </main>
+</div>
+
+<div id="toast-root" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'hverdag:rutiner-drift';
+
+  var ROUTINE_IDEAS = [
+    { name: 'Tage vitaminer', group: 'morgen' },
+    { name: 'Rede seng', group: 'morgen' },
+    { name: 'Strække ud', group: 'morgen' },
+    { name: 'Meditation', group: 'morgen' },
+    { name: 'Drikke vand', group: 'dag' },
+    { name: 'Gå en tur', group: 'dag' },
+    { name: 'Læse 10 minutter', group: 'aften' },
+    { name: 'Børste tænder', group: 'aften' },
+    { name: 'Forberede tøj til i morgen', group: 'aften' },
+    { name: 'Skrive dagbog', group: 'aften' }
+  ];
+
+  var ITEM_IDEAS = [
+    { name: 'Skifte sengetøj', every: 14 },
+    { name: 'Tjekke dæktryk', every: 30 },
+    { name: 'Vande planter', every: 7 },
+    { name: 'Støvsuge', every: 7 },
+    { name: 'Rense vaskemaskinens filter', every: 60 },
+    { name: 'Skifte tandbørste', every: 90 },
+    { name: 'Teste røgalarm', every: 180 },
+    { name: 'Rydde download-mappe', every: 30 }
+  ];
+
+  // --- Dato-hjælpere (lokal tid, ingen UTC-konvertering) ---
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function today() { return iso(new Date()); }
+  function parseISO(s) {
+    var parts = s.split('-').map(Number);
+    return new Date(parts[0], parts[1] - 1, parts[2]);
+  }
+  function shift(s, days) {
+    var d = parseISO(s);
+    d.setDate(d.getDate() + days);
+    return iso(d);
+  }
+  function dow(s) { return parseISO(s).getDay(); }
+  function daysSince(s) {
+    if (!s) return null;
+    var ms = parseISO(today()) - parseISO(s);
+    return Math.round(ms / 86400000);
+  }
+
+  function schedBack(routine, fromDate, count) {
+    var dates = [];
+    var cur = fromDate;
+    var guard = 0;
+    while (dates.length < count && guard < 5000) {
+      if (!routine.days || routine.days.indexOf(dow(cur)) !== -1) {
+        dates.push(cur);
+      }
+      cur = shift(cur, -1);
+      guard++;
+    }
+    return dates;
+  }
+
+  function streakOf(routine) {
+    var t = today();
+    var doneToday = routine.history.indexOf(t) !== -1;
+    var start = doneToday ? t : shift(t, -1);
+    var seq = schedBack(routine, start, 90);
+    var streak = 0;
+    for (var i = 0; i < seq.length; i++) {
+      if (routine.history.indexOf(seq[i]) !== -1) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  // --- Escaping ---
+
+  var ESC_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return ESC_MAP[c]; });
+  }
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  // --- State & persistens ---
+
+  var state = { routines: [], items: [] };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') state = parsed;
+      }
+    } catch (e) {
+      state = { routines: [], items: [] };
+    }
+    if (!Array.isArray(state.routines)) state.routines = [];
+    if (!Array.isArray(state.items)) state.items = [];
+  }
+
+  var saveTimer = null;
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* storage utilgængelig eller fuld */ }
+    }, 250);
+  }
+
+  // --- Toast med Fortryd ---
+
+  function toast(message, undoFn) {
+    var root = document.getElementById('toast-root');
+    var el = document.createElement('div');
+    el.className = 'toast';
+
+    var msg = document.createElement('span');
+    msg.textContent = message;
+    el.appendChild(msg);
+
+    if (undoFn) {
+      var btn = document.createElement('button');
+      btn.className = 'toast-undo';
+      btn.type = 'button';
+      btn.textContent = 'Fortryd';
+      btn.addEventListener('click', function () {
+        clearTimeout(timer);
+        el.remove();
+        undoFn();
+      });
+      el.appendChild(btn);
+    }
+
+    root.appendChild(el);
+    var timer = setTimeout(function () { el.remove(); }, 5000);
+  }
+
+  // --- Rutine-handlinger ---
+
+  function toggleRoutine(routine) {
+    var t = today();
+    var idx = routine.history.indexOf(t);
+    if (idx === -1) {
+      routine.history.push(t);
+      routine.history.sort();
+      if (routine.history.length > 90) routine.history = routine.history.slice(-90);
+      var s = streakOf(routine);
+      if (s > routine.best) routine.best = s;
+    } else {
+      routine.history.splice(idx, 1);
+    }
+    scheduleSave();
+    render();
+  }
+
+  function deleteRoutine(id) {
+    var idx = state.routines.findIndex(function (r) { return r.id === id; });
+    if (idx === -1) return;
+    var removed = state.routines.splice(idx, 1)[0];
+    scheduleSave();
+    render();
+    toast('"' + removed.name + '" slettet', function () {
+      state.routines.splice(idx, 0, removed);
+      scheduleSave();
+      render();
+    });
+  }
+
+  // --- Ting-handlinger ---
+
+  function markItemDone(id) {
+    var item = state.items.find(function (i) { return i.id === id; });
+    if (!item) return;
+    var prevLast = item.last;
+    item.last = today();
+    scheduleSave();
+    render();
+    toast('"' + item.name + '" markeret som gjort', function () {
+      item.last = prevLast;
+      scheduleSave();
+      render();
+    });
+  }
+
+  function deleteItem(id) {
+    var idx = state.items.findIndex(function (i) { return i.id === id; });
+    if (idx === -1) return;
+    var removed = state.items.splice(idx, 1)[0];
+    scheduleSave();
+    render();
+    toast('"' + removed.name + '" slettet', function () {
+      state.items.splice(idx, 0, removed);
+      scheduleSave();
+      render();
+    });
+  }
+
+  // --- Rendering ---
+
+  function dotsHtml(routine) {
+    var html = '';
+    for (var i = 6; i >= 0; i--) {
+      var d = shift(today(), -i);
+      var scheduled = !routine.days || routine.days.indexOf(dow(d)) !== -1;
+      var done = routine.history.indexOf(d) !== -1;
+      var cls = 'dot';
+      if (!scheduled) cls += ' dot-off';
+      else if (done) cls += ' dot-done';
+      else if (d === today()) cls += ' dot-pending';
+      else cls += ' dot-missed';
+      html += '<span class="' + cls + '"></span>';
+    }
+    return html;
+  }
+
+  function routineRowHtml(routine) {
+    var checked = routine.history.indexOf(today()) !== -1;
+    var streak = streakOf(routine);
+    return (
+      '<li class="routine" data-id="' + routine.id + '">' +
+        '<label class="routine-check">' +
+          '<input type="checkbox" data-action="toggle-routine" data-id="' + routine.id + '" ' + (checked ? 'checked' : '') + '>' +
+          '<span class="routine-name">' + esc(routine.name) + '</span>' +
+        '</label>' +
+        '<div class="routine-meta">' +
+          '<span class="dots" title="Sidste 7 dage">' + dotsHtml(routine) + '</span>' +
+          '<span class="streak">' + (streak > 0 ? '🔥' + streak : '–') + '</span>' +
+          '<button class="icon-btn" type="button" data-action="delete-routine" data-id="' + routine.id + '" aria-label="Slet ' + esc(routine.name) + '">×</button>' +
+        '</div>' +
+      '</li>'
+    );
+  }
+
+  function renderRoutines() {
+    var groups = ['morgen', 'dag', 'aften'];
+    groups.forEach(function (g) {
+      var list = document.getElementById('list-' + g);
+      var items = state.routines.filter(function (r) { return r.group === g; });
+      if (items.length === 0) {
+        list.innerHTML = '<li class="empty-note">Ingen rutiner endnu.</li>';
+      } else {
+        list.innerHTML = items.map(routineRowHtml).join('');
+      }
+    });
+  }
+
+  function statusFromPct(pct) {
+    if (pct < 0.6) return 'green';
+    if (pct < 1) return 'yellow';
+    return 'red';
+  }
+
+  function itemRowHtml(item) {
+    var ds = daysSince(item.last);
+    var hasEvery = !!item.every;
+    var neverDone = item.last === null;
+    var pct = neverDone ? 1.5 : (hasEvery ? Math.min(ds / item.every, 1.5) : 0);
+    var status = neverDone ? 'red' : (hasEvery ? statusFromPct(ds / item.every) : 'neutral');
+    var bigText = neverDone ? 'Aldrig' : String(ds);
+    var subText = neverDone ? 'gjort' : (ds === 0 ? 'i dag' : ds === 1 ? 'dag siden' : 'dage siden');
+
+    var bar = hasEvery
+      ? '<div class="progress-track"><div class="progress-fill ' + status + '" style="width:' + Math.round(Math.min(pct, 1) * 100) + '%"></div></div>'
+      : '';
+    var intervalText = hasEvery ? ('hver ' + item.every + '. dag') : 'intet fast interval';
+
+    return (
+      '<li class="item" data-id="' + item.id + '">' +
+        '<div class="item-top">' +
+          '<span class="item-name">' + esc(item.name) + '</span>' +
+          '<span class="item-stat">' +
+            '<div class="item-big">' + bigText + '</div>' +
+            '<div class="item-big-sub">' + subText + '</div>' +
+          '</span>' +
+        '</div>' +
+        bar +
+        '<div class="item-bottom">' +
+          '<span class="item-interval">' + esc(intervalText) + '</span>' +
+          '<span class="item-actions">' +
+            '<button class="btn-small" type="button" data-action="item-done" data-id="' + item.id + '">Gjort nu</button>' +
+            '<button class="icon-btn" type="button" data-action="delete-item" data-id="' + item.id + '" aria-label="Slet ' + esc(item.name) + '">×</button>' +
+          '</span>' +
+        '</div>' +
+      '</li>'
+    );
+  }
+
+  function renderItems() {
+    var list = document.getElementById('list-items');
+    if (state.items.length === 0) {
+      list.innerHTML = '<li class="empty-note">Ingen ting tilføjet endnu.</li>';
+      return;
+    }
+    function urgency(item) {
+      if (item.last === null) return Infinity;
+      if (item.every) return daysSince(item.last) / item.every;
+      return -1;
+    }
+    var sorted = state.items.slice().sort(function (a, b) {
+      var pa = urgency(a), pb = urgency(b);
+      if (pa === Infinity && pb === Infinity) return a.name.localeCompare(b.name, 'da');
+      if (pa !== pb) return pb - pa;
+      return (daysSince(b.last) || 0) - (daysSince(a.last) || 0);
+    });
+    list.innerHTML = sorted.map(itemRowHtml).join('');
+  }
+
+  function renderChips() {
+    var existingRoutineNames = state.routines.map(function (r) { return r.name.toLowerCase(); });
+    var routineChipsEl = document.getElementById('routine-chips');
+    routineChipsEl.innerHTML = ROUTINE_IDEAS
+      .filter(function (idea) { return existingRoutineNames.indexOf(idea.name.toLowerCase()) === -1; })
+      .map(function (idea) {
+        return '<button type="button" class="chip" data-action="chip-add-routine" data-name="' + esc(idea.name) + '" data-group="' + esc(idea.group) + '">+ ' + esc(idea.name) + '</button>';
+      }).join('');
+
+    var existingItemNames = state.items.map(function (i) { return i.name.toLowerCase(); });
+    var itemChipsEl = document.getElementById('item-chips');
+    itemChipsEl.innerHTML = ITEM_IDEAS
+      .filter(function (idea) { return existingItemNames.indexOf(idea.name.toLowerCase()) === -1; })
+      .map(function (idea) {
+        return '<button type="button" class="chip" data-action="chip-add-item" data-name="' + esc(idea.name) + '" data-every="' + idea.every + '">+ ' + esc(idea.name) + '</button>';
+      }).join('');
+  }
+
+  function updateDateLabel() {
+    var d = new Date();
+    var fmt = new Intl.DateTimeFormat('da-DK', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    var text = fmt.format(d);
+    document.getElementById('today-label').textContent = text.charAt(0).toUpperCase() + text.slice(1);
+  }
+
+  function render() {
+    updateDateLabel();
+    renderRoutines();
+    renderItems();
+    renderChips();
+  }
+
+  // --- Formularer ---
+
+  function getSelectedWeekdays() {
+    return Array.prototype.slice.call(document.querySelectorAll('#routine-weekdays button.on'))
+      .map(function (b) { return Number(b.dataset.dow); });
+  }
+  function clearWeekdaySelection() {
+    document.querySelectorAll('#routine-weekdays button.on').forEach(function (b) { b.classList.remove('on'); });
+  }
+
+  document.getElementById('routine-weekdays').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-dow]');
+    if (!btn) return;
+    btn.classList.toggle('on');
+  });
+
+  document.getElementById('form-routine').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    var name = (fd.get('name') || '').trim();
+    if (!name) return;
+    var group = fd.get('group');
+    var days = getSelectedWeekdays();
+    state.routines.push({
+      id: uid(),
+      name: name,
+      group: group,
+      history: [],
+      days: days.length ? days : null,
+      best: 0
+    });
+    e.target.reset();
+    clearWeekdaySelection();
+    document.getElementById('add-routine-panel').open = false;
+    scheduleSave();
+    render();
+  });
+
+  document.getElementById('form-item').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var fd = new FormData(e.target);
+    var name = (fd.get('name') || '').trim();
+    if (!name) return;
+    var everyRaw = fd.get('every');
+    var every = everyRaw ? Math.max(1, parseInt(everyRaw, 10)) : null;
+    state.items.push({ id: uid(), name: name, every: every, last: null });
+    e.target.reset();
+    document.getElementById('add-item-panel').open = false;
+    scheduleSave();
+    render();
+  });
+
+  // --- Fanebladsskift ---
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+      document.getElementById('tab-idag').hidden = target !== 'idag';
+      document.getElementById('tab-sidst').hidden = target !== 'sidst';
+    });
+  });
+
+  // --- Global klik-delegering ---
+
+  document.addEventListener('click', function (e) {
+    var chipR = e.target.closest('[data-action="chip-add-routine"]');
+    if (chipR) {
+      state.routines.push({
+        id: uid(),
+        name: chipR.dataset.name,
+        group: chipR.dataset.group,
+        history: [],
+        days: null,
+        best: 0
+      });
+      scheduleSave();
+      render();
+      return;
+    }
+
+    var chipI = e.target.closest('[data-action="chip-add-item"]');
+    if (chipI) {
+      state.items.push({
+        id: uid(),
+        name: chipI.dataset.name,
+        every: chipI.dataset.every ? Number(chipI.dataset.every) : null,
+        last: null
+      });
+      scheduleSave();
+      render();
+      return;
+    }
+
+    var delR = e.target.closest('[data-action="delete-routine"]');
+    if (delR) { deleteRoutine(delR.dataset.id); return; }
+
+    var delI = e.target.closest('[data-action="delete-item"]');
+    if (delI) { deleteItem(delI.dataset.id); return; }
+
+    var doneI = e.target.closest('[data-action="item-done"]');
+    if (doneI) { markItemDone(doneI.dataset.id); return; }
+  });
+
+  document.addEventListener('change', function (e) {
+    var cb = e.target.closest('input[data-action="toggle-routine"]');
+    if (!cb) return;
+    var routine = state.routines.find(function (r) { return r.id === cb.dataset.id; });
+    if (routine) toggleRoutine(routine);
+  });
+
+  // --- Init ---
+
+  load();
+  render();
+  setInterval(render, 60000);
+})();
+</script>
+</body>
+</html>
