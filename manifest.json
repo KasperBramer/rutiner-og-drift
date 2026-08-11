@@ -1,0 +1,16 @@
+{
+  "name": "Rutiner & drift",
+  "short_name": "Rutiner",
+  "description": "Personlig hverdags-tracker for daglige rutiner og ting uden fast rytme.",
+  "start_url": "./rutiner-og-drift.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161A24",
+  "theme_color": "#161A24",
+  "lang": "da",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
